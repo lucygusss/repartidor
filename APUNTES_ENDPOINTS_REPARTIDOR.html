@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apuntes - Endpoints y Métodos App 2 Repartidor</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 15mm 15mm 15mm;
+      @bottom-center {
+        content: "Página " counter(page) " de " counter(pages);
+        font-size: 8pt;
+        color: #666;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 10pt;
+      line-height: 1.5;
+      color: #222;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+    h1 {
+      font-size: 22pt;
+      color: #1a237e;
+      text-align: center;
+      margin-bottom: 5px;
+      border-bottom: 4px solid #FFE600;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 15pt;
+      color: #3483FA;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      border-left: 5px solid #FFE600;
+      padding-left: 8px;
+    }
+    h3 {
+      font-size: 12pt;
+      color: #1a237e;
+      margin-top: 15px;
+      margin-bottom: 8px;
+    }
+    p { margin: 6px 0; text-align: justify; }
+    ul, ol { margin: 6px 0 6px 20px; }
+    li { margin-bottom: 4px; text-align: justify; }
+    .highlight-box {
+      background: #FFF9C4;
+      border-left: 5px solid #FFE600;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    .info-box {
+      background: #E3F2FD;
+      border-left: 5px solid #2196F3;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    .success-box {
+      background: #E8F5E9;
+      border-left: 5px solid #4CAF50;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    .warning-box {
+      background: #FFF3E0;
+      border-left: 5px solid #FF9800;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 9pt;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #1a237e;
+      color: #fff;
+    }
+    tr:nth-child(even) { background-color: #f5f5f5; }
+    .method-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 8pt;
+      font-weight: bold;
+      color: #fff;
+      margin-right: 6px;
+    }
+    .get { background-color: #4CAF50; }
+    .post { background-color: #2196F3; }
+    .put { background-color: #FF9800; }
+    .delete { background-color: #F44336; }
+    .endpoint {
+      font-family: 'Courier New', monospace;
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 9pt;
+    }
+    .filepath {
+      font-family: 'Courier New', monospace;
+      font-size: 8pt;
+      color: #666;
+      background: #eee;
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .code-line {
+      font-family: 'Courier New', monospace;
+      font-size: 8pt;
+      background: #f8f8f8;
+      padding: 4px 8px;
+      border-radius: 3px;
+      color: #333;
+    }
+    .uwu { color: #e91e63; font-weight: bold; }
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 8pt;
+      color: #888;
+      border-top: 1px solid #ddd;
+      padding-top: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: #1a237e;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 9pt;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>📦 Apuntes: Endpoints y Métodos HTTP<br>App 2 de Repartidor - <i>repartidor-sdk57-4</i></h1>
+
+  <p style="text-align:center; font-size: 10pt; color:#666;">
+    Proyecto: <b>proyecto-react</b> | Ubicación: <code>C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4</code><br>
+    Backend API: <code>C:\xampp\htdocs\proyecto-react\api_proy</code><br>
+    Base de datos: <code>mercadoenvios</code> (MySQL / XAMPP)
+  </p>
+
+  <!-- ==================== 1. QUÉ ES UNA API ==================== -->
+  <h2>1. ¿Qué es una API?</h2>
+  <p>
+    Una <b>API</b> (<i>Application Programming Interface</i> o Interfaz de Programación de Aplicaciones) es un conjunto de reglas y protocolos que permite que dos aplicaciones se comuniquen entre sí. Piensa en ella como un "mesero" en un restaurante: tú (la app del repartidor) haces un pedido, el mesero (la API) lo lleva a la cocina (el servidor/base de datos), y te trae el plato (los datos) de vuelta.
+  </p>
+  <div class="info-box">
+    <b>En este proyecto:</b> la app móvil de repartidor (React Native / Expo) necesita datos como el perfil del repartidor, sus pedidos pendientes, el estado de entregas, etc. Esos datos viven en una base de datos MySQL en el servidor XAMPP. La API en PHP es el puente que permite que la app pida esos datos y que el servidor se los devuelva en formato JSON.
+  </div>
+
+  <!-- ==================== 2. METODOS HTTP ==================== -->
+  <h2>2. Métodos HTTP: GET, POST, PUT y DELETE</h2>
+  <p>
+    Cada método HTTP tiene una función específica. Se les llama también "verbos HTTP" y indican qué acción se quiere realizar sobre un recurso (por ejemplo: un pedido, un usuario, un envío).
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:12%">Método</th>
+        <th style="width:20%">Para qué sirve</th>
+        <th style="width:34%">Ejemplo en este proyecto</th>
+        <th>Qué hace exactamente</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><b>Obtener / Leer</b> datos</td>
+        <td><span class="endpoint">GET /repartidor/perfil?id=2</span></td>
+        <td>Pide información al servidor sin modificar nada. Solo consulta. Ejemplo: obtener el perfil del repartidor o la lista de pedidos pendientes.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge post">POST</span></td>
+        <td><b>Crear / Enviar</b> nuevos datos</td>
+        <td><span class="endpoint">POST /auth/login</span></td>
+        <td>Envía información nueva al servidor para crear un recurso. Ejemplo: iniciar sesión (envía email y contraseña) o crear un nuevo pedido de envío.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge put">PUT</span></td>
+        <td><b>Actualizar / Modificar</b> datos existentes</td>
+        <td><span class="endpoint">PUT /repartidor/pedido?id=101</span></td>
+        <td>Modifica un recurso que ya existe. Ejemplo: marcar un pedido como "Entregado" cambia su estado en la base de datos.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge delete">DELETE</span></td>
+        <td><b>Eliminar / Borrar</b> datos</td>
+        <td><span class="endpoint">DELETE /repartidor/pedidos?id=101</span></td>
+        <td>Elimina un recurso del servidor. Ejemplo: borrar un pedido y sus registros relacionados (historial, reclamos).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="highlight-box">
+    <b>💡 Resumen rápido (CRUD):</b><br>
+    <span class="method-badge get">GET</span> = Leer (Read) &nbsp;|&nbsp;
+    <span class="method-badge post">POST</span> = Crear (Create) &nbsp;|&nbsp;
+    <span class="method-badge put">PUT</span> = Actualizar (Update) &nbsp;|&nbsp;
+    <span class="method-badge delete">DELETE</span> = Borrar (Delete)
+  </div>
+
+  <!-- ==================== 3. ARQUITECTURA DEL PROYECTO ==================== -->
+  <h2>3. Estructura del proyecto (dónde está cada cosa)</h2>
+  <p>
+    El proyecto se divide en dos partes principales: la <b>app móvil del repartidor</b> (frontend en React Native/Expo) y la <b>API en PHP</b> (backend).
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:30%">Carpeta / Archivo</th><th>¿Qué contiene?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="filepath">repartidor-sdk57-4/</span></td>
+        <td>App móvil del repartidor (React Native + Expo). Aquí viven las pantallas, el contexto, la configuración y las llamadas a la API.</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/</span></td>
+        <td>API backend en PHP. Recibe las peticiones de la app, consulta la base de datos MySQL y responde en JSON.</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/db.php</span></td>
+        <td>Conexión a la base de datos <code>mercadoenvios</code> en XAMPP (usuario: root, sin contraseña).</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/router.php</span></td>
+        <td>Enrutador: mira el método HTTP (GET/POST/PUT/DELETE) y la ruta, y incluye el servicio correspondiente.</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/services/get.php</span></td>
+        <td>Todos los endpoints <b>GET</b> (consultas).</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/services/post.php</span></td>
+        <td>Todos los endpoints <b>POST</b> (crear registros).</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/services/put.php</span></td>
+        <td>Todos los endpoints <b>PUT</b> (actualizar registros).</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/services/delete.php</span></td>
+        <td>Todos los endpoints <b>DELETE</b> (borrar registros).</td>
+      </tr>
+      <tr>
+        <td><span class="filepath">api_proy/funciones.php</span></td>
+        <td>Funciones auxiliares: responder(), error(), cuerpoJson(), crearJwt(), verificarJwt(), requerirRol(), formatoPedidoRepartidor(), etc.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 4. CONFIGURACIÓN ==================== -->
+  <h2>4. Configuración de la app (src/config.js)</h2>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4\src\config.js</div>
+  <p>Este archivo define la URL de la API y el ID del repartidor por defecto.</p>
+  <pre class="code-line">export const REPARTIDOR_ID = 2;</pre>
+  <pre class="code-line">export const API_URL = `http://${host}/proyecto-react/api_proy/index.php/`;</pre>
+  <ul>
+    <li><b>REPARTIDOR_ID = 2</b>: Es el identificador del repartidor que usa la app por defecto (línea 10).</li>
+    <li><b>API_URL</b>: Dirección donde vive la API. En web usa <code>localhost</code>, en Android usa la IP de la red local <code>192.168.1.34</code> (líneas 3-8).</li>
+  </ul>
+
+  <!-- ==================== 5. ENDPOINTS DE LA APP REPARTIDOR ==================== -->
+  <h2>5. Endpoints implicados en la App 2 de Repartidor</h2>
+  <p>
+    A continuación están todos los endpoints que usa la aplicación del repartidor (<b>repartidor-sdk57-4</b>), con su método, propósito, ubicación exacta en el código (archivo y línea), y qué hace cada uno.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:10%">Método</th>
+        <th style="width:26%">Endpoint</th>
+        <th style="width:22%">Archivo y línea (frontend)</th>
+        <th style="width:22%">Archivo y línea (backend PHP)</th>
+        <th>¿Para qué sirve?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="method-badge post">POST</span></td>
+        <td><span class="endpoint">/auth/login</span></td>
+        <td><b>src/api.js</b> línea 23<br>Usado en <b>src/screens/LoginScreen.js</b> línea 29</td>
+        <td><b>api_proy/services/post.php</b> líneas 111-139</td>
+        <td>Inicia sesión del repartidor. Envía email y contraseña, valida credenciales y devuelve un token JWT + datos del usuario.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><span class="endpoint">/repartidor/perfil?id=X</span></td>
+        <td><b>src/api.js</b> línea 29<br>Usado en <b>src/context/PedidoContext.js</b> línea 18</td>
+        <td><b>api_proy/services/get.php</b> líneas 3-27</td>
+        <td>Obtiene el perfil del repartidor: nombre, email, teléfono, vehículo y zona de trabajo.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><span class="endpoint">/repartidor/pedidos?id=X&amp;tipo=pendientes</span></td>
+        <td><b>src/api.js</b> línea 33<br>Usado en <b>src/context/PedidoContext.js</b> línea 19</td>
+        <td><b>api_proy/services/get.php</b> líneas 29-71</td>
+        <td>Lista los pedidos pendientes del repartidor (estado diferente a "Entregado").</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><span class="endpoint">/repartidor/pedidos?id=X&amp;tipo=completados</span></td>
+        <td><b>src/api.js</b> línea 33<br>Usado en <b>src/context/PedidoContext.js</b> línea 20</td>
+        <td><b>api_proy/services/get.php</b> líneas 29-71</td>
+        <td>Lista los pedidos ya entregados/completados del repartidor.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><span class="endpoint">/repartidor/pedido?id=X</span></td>
+        <td><b>src/api.js</b> línea 37<br>(disponible, no usado directamente en pantallas actuales)</td>
+        <td><b>api_proy/services/get.php</b> líneas 73-92</td>
+        <td>Obtiene el detalle completo de un pedido específico por su ID.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge get">GET</span></td>
+        <td><span class="endpoint">/repartidor/seguimiento?codigo=X</span></td>
+        <td><b>src/api.js</b> línea 41<br>Usado en <b>src/screens/SeguimientoEnvios.js</b> línea 29</td>
+        <td><b>api_proy/services/get.php</b> líneas 94-127</td>
+        <td>Consulta el estado y el historial de un envío por su código de seguimiento (ej: ME-0005).</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge post">POST</span></td>
+        <td><span class="endpoint">/repartidor/pedidos</span></td>
+        <td><b>src/api.js</b> línea 45<br>(función crearPedido, disponible)</td>
+        <td><b>api_proy/services/post.php</b> líneas 5-53</td>
+        <td>Crea un nuevo envío/pedido para el repartidor. Genera código de seguimiento único (formato ME-XXXXXX) e inserta en historial.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge put">PUT</span></td>
+        <td><span class="endpoint">/repartidor/pedido?id=X</span></td>
+        <td><b>src/api.js</b> línea 55<br>Usado en <b>src/context/PedidoContext.js</b> línea 37</td>
+        <td><b>api_proy/services/put.php</b> líneas 3-40</td>
+        <td>Marca un pedido como "Entregado". Actualiza estado, fecha de entrega, ID del repartidor y registra en el historial.</td>
+      </tr>
+      <tr>
+        <td><span class="method-badge delete">DELETE</span></td>
+        <td><span class="endpoint">/repartidor/pedidos?id=X</span></td>
+        <td><b>src/api.js</b> línea 65<br>(función eliminarPedido, disponible)</td>
+        <td><b>api_proy/services/delete.php</b> líneas 3-27</td>
+        <td>Elimina un pedido y sus registros relacionados (reclamos, historial_envio) usando una transacción para no dejar datos huérfanos.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    <b>✅ Nota:</b> Los endpoints marcados como "disponible" están definidos en <b>src/api.js</b> pero las pantallas actuales de la app no los llaman directamente (usa datos del contexto local o mockData). Están listos para usarse si se necesita.
+  </div>
+
+  <!-- ==================== 6. EXPLICACIÓN DEL CÓDIGO FRONTEND ==================== -->
+  <h2>6. Explicación del código frontend (app del repartidor)</h2>
+
+  <h3>6.1 src/api.js — Capa de comunicación con la API</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4\src\api.js (líneas 1-69)</div>
+  <ul>
+    <li><b>Líneas 1-20 (función request):</b> Función genérica que hace fetch a la API. Agrega headers JSON, convierte la respuesta de texto a JSON, maneja errores si la respuesta no es OK.</li>
+    <li><b>Líneas 22-27 (iniciarSesion):</b> POST a auth/login. Envía email y contraseña para autenticar al repartidor.</li>
+    <li><b>Líneas 29-31 (obtenerPerfil):</b> GET a repartidor/perfil. Pide los datos del perfil del repartidor por su ID.</li>
+    <li><b>Líneas 33-35 (obtenerPedidos):</b> GET a repartidor/pedidos. Obtiene la lista de pedidos filtrados por tipo (pendientes o completados).</li>
+    <li><b>Líneas 37-39 (obtenerPedido):</b> GET a repartidor/pedido. Obtiene el detalle de un pedido por ID.</li>
+    <li><b>Líneas 41-43 (consultarSeguimiento):</b> GET a repartidor/seguimiento. Consulta un envío por código de seguimiento.</li>
+    <li><b>Líneas 45-53 (crearPedido):</b> POST a repartidor/pedidos. Crea un nuevo envío asignando el repartidor_id automáticamente.</li>
+    <li><b>Líneas 55-63 (entregarPedido):</b> PUT a repartidor/pedido. Marca el pedido como Entregado con el estado y repartidor_id.</li>
+    <li><b>Líneas 65-69 (eliminarPedido):</b> DELETE a repartidor/pedidos. Borra un pedido por su ID.</li>
+  </ul>
+
+  <h3>6.2 src/context/PedidoContext.js — Estado global de la app</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4\src\context\PedidoContext.js (líneas 1-71)</div>
+  <ul>
+    <li><b>Líneas 6-11:</b> Crea el contexto y define el estado: pedidos, completados, repartidor, cargando, error.</li>
+    <li><b>Líneas 13-30 (cargar):</b> Carga en paralelo el perfil y las listas de pedidos (pendientes y completados) usando Promise.all.</li>
+    <li><b>Líneas 32-34:</b> useEffect que ejecuta cargar() al iniciar el componente.</li>
+    <li><b>Líneas 36-40 (marcarCompletado):</b> Llama a entregarPedido (PUT) y luego recarga los datos.</li>
+    <li><b>Líneas 42-44 (getById):</b> Busca un pedido por su ID en las listas locales (pendientes + completados).</li>
+    <li><b>Líneas 46-50 (getByCodigo):</b> Busca un pedido por su código de seguimiento.</li>
+    <li><b>Líneas 67-70 (usePedido):</b> Hook personalizado para usar el contexto desde cualquier pantalla.</li>
+  </ul>
+
+  <h3>6.3 App.js — Navegación principal</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4\App.js (líneas 1-65)</div>
+  <ul>
+    <li><b>Líneas 12-14:</b> Estado de sesión (sesion) y pantalla actual (screen). Inicia en login.</li>
+    <li><b>Líneas 16-19 (cerrarSesion):</b> Limpia la sesión y vuelve a la pantalla de login.</li>
+    <li><b>Líneas 21-29 (navigate):</b> Maneja la navegación entre pantallas: perfil, pedidos, completados, seguimiento, o detalle de pedido.</li>
+    <li><b>Líneas 31-54 (renderScreen):</b> Renderiza el componente correspondiente según la pantalla activa. Si no hay sesión, muestra LoginScreen.</li>
+    <li><b>Línea 57:</b> Envuelve todo con <b>PedidoProvider</b>, pasando el ID del repartidor (sesión o 2 por defecto).</li>
+  </ul>
+
+  <h3>6.4 Pantallas de la app</h3>
+  <table>
+    <thead>
+      <tr><th style="width:28%">Pantalla</th><th>Archivo</th><th>¿Qué hace?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Login</td>
+        <td><b>src/screens/LoginScreen.js</b> (líneas 13-107)</td>
+        <td>Pantalla de inicio de sesión. Campos de email y contraseña. Credenciales de prueba: repartidor@test.com / 123456 (línea 102). Llama a iniciarSesion().</td>
+      </tr>
+      <tr>
+        <td>Perfil del repartidor</td>
+        <td><b>src/screens/PerfilRepartidor.js</b> (líneas 11-156)</td>
+        <td>Muestra datos personales del repartidor, estadísticas (pendientes/completados), y botones para navegar a pedidos, completados, seguimiento y cerrar sesión.</td>
+      </tr>
+      <tr>
+        <td>Pedidos recientes</td>
+        <td><b>src/screens/PedidosRecientes.js</b> (líneas 11-102)</td>
+        <td>Lista los pedidos (pendientes o completados). Cada tarjeta es táctil y lleva al detalle del pedido.</td>
+      </tr>
+      <tr>
+        <td>Detalle del pedido</td>
+        <td><b>src/screens/DetallePedido.js</b> (líneas 12-169)</td>
+        <td>Muestra toda la información de un pedido: cliente, dirección, productos, código de seguimiento, fecha. Botón para marcar como entregado (marcarCompletado).</td>
+      </tr>
+      <tr>
+        <td>Seguimiento de envíos</td>
+        <td><b>src/screens/SeguimientoEnvios.js</b> (líneas 13-105)</td>
+        <td>Permite buscar un envío por código de seguimiento y muestra su estado e historial de movimientos (llama a consultarSeguimiento - GET).</td>
+      </tr>
+      <tr>
+        <td>Seguimiento (alternativo)</td>
+        <td><b>src/screens/SeguimientoEnvio.js</b> (líneas 5-78)</td>
+        <td>Pantalla similar de seguimiento que busca pedidos localmente en el contexto (getByCodigo) sin llamar a la API.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>6.5 Datos de prueba (mockData.js)</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\repartidor-sdk57-4\src\data\mockData.js (líneas 1-67)</div>
+  <ul>
+    <li><b>Líneas 1-11:</b> Datos ficticios del repartidor (Carlos Mendoza, moto Honda CG 150, Capital Federal, rating 4.9).</li>
+    <li><b>Líneas 13-44:</b> 3 pedidos pendientes de ejemplo (IDs 101, 102, 103) con cliente, dirección, producto y fecha.</li>
+    <li><b>Líneas 46-67:</b> 2 pedidos completados de ejemplo (IDs 1001, 1002).</li>
+  </ul>
+
+  <!-- ==================== 7. EXPLICACIÓN DEL CÓDIGO BACKEND PHP ==================== -->
+  <h2>7. Explicación del código backend (API en PHP)</h2>
+
+  <h3>7.1 api_proy/index.php — Punto de entrada</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\api_proy\index.php (líneas 1-22)</div>
+  <ul>
+    <li><b>Líneas 2-7:</b> Configura headers CORS para permitir que la app móvil se conecte (Access-Control-Allow-Origin: *, métodos GET/POST/PUT/DELETE/OPTIONS).</li>
+    <li><b>Líneas 9-12:</b> Maneja preflight OPTIONS (responde 204 No Content).</li>
+    <li><b>Líneas 16-21:</b> Incluye funciones, conexión DB y router. Captura errores y responde con código 500 si falla algo.</li>
+  </ul>
+
+  <h3>7.2 api_proy/router.php — Enrutador</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\api_proy\router.php (líneas 1-28)</div>
+  <ul>
+    <li><b>Líneas 3-6:</b> Extrae la ruta de la URL (PATH_INFO) y separa el recurso (ej: repartidor) y el parámetro (ej: perfil).</li>
+    <li><b>Líneas 8-23:</b> Según el método HTTP (GET/POST/PUT/DELETE), incluye el archivo de servicio correspondiente.</li>
+    <li><b>Línea 27:</b> Si ninguna ruta coincide, responde error 404 "Ruta no encontrada".</li>
+  </ul>
+
+  <h3>7.3 api_proy/db.php — Conexión a base de datos</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\api_proy\db.php (líneas 1-15)</div>
+  <ul>
+    <li><b>Líneas 2-5:</b> Configuración: servidor localhost, usuario root, sin contraseña, base de datos mercadoenvios.</li>
+    <li><b>Línea 8:</b> <code>$jwt_secret = "grupo6MeLi"</code>: clave secreta para firmar y verificar tokens JWT.</li>
+    <li><b>Líneas 13-14:</b> Crea la conexión mysqli y establece codificación utf8mb4.</li>
+  </ul>
+
+  <h3>7.4 api_proy/funciones.php — Funciones auxiliares</h3>
+  <div class="filepath">C:\xampp\htdocs\proyecto-react\api_proy\funciones.php (líneas 1-156)</div>
+  <ul>
+    <li><b>Líneas 2-6 (responder):</b> Envía respuesta JSON con código HTTP y termina la ejecución.</li>
+    <li><b>Líneas 8-10 (error):</b> Envía un error en JSON con código y mensaje.</li>
+    <li><b>Líneas 13-16 (cuerpoJson):</b> Lee el JSON enviado en el cuerpo de la petición (POST/PUT).</li>
+    <li><b>Líneas 19-33 (crearJwt):</b> Crea un token JWT con expiración (2 horas por defecto).</li>
+    <li><b>Líneas 36-45 (verificarJwt):</b> Valida que el token sea válido y no haya expirado.</li>
+    <li><b>Líneas 48-57 (obtenerBearer):</b> Extrae el token del header Authorization: Bearer.</li>
+    <li><b>Líneas 63-73 (requerirRol):</b> Middleware de autenticación: exige token válido y que el rol esté en la lista permitida (401 si no hay token, 403 si el rol no corresponde).</li>
+    <li><b>Líneas 103-155 (formatoPedidoRepartidor):</b> Formatea un envío de la base de datos al formato que espera la app del repartidor (incluye productos, cliente, dirección, estado, etc.).</li>
+  </ul>
+
+  <h3>7.5 Endpoints GET (api_proy/services/get.php)</h3>
+  <table>
+    <thead>
+      <tr><th style="width:8%">Línea</th><th style="width:30%">Endpoint</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>3</td><td>GET /repartidor/perfil</td><td>Obtiene perfil del repartidor por ID (join usuarios + roles + vehículos).</td></tr>
+      <tr><td>29</td><td>GET /repartidor/pedidos</td><td>Lista pedidos pendientes o completados del repartidor.</td></tr>
+      <tr><td>73</td><td>GET /repartidor/pedido</td><td>Detalle de un pedido específico por ID.</td></tr>
+      <tr><td>94</td><td>GET /repartidor/seguimiento</td><td>Estado e historial de un envío por código de seguimiento.</td></tr>
+      <tr><td>128</td><td>GET / (raíz)</td><td>Responde estado de la API (api: Mercado Envios, estado: ok).</td></tr>
+      <tr><td>132</td><td>GET /compras</td><td>Compras del comprador autenticado (requiere rol comprador).</td></tr>
+      <tr><td>159</td><td>GET /envios/{id}</td><td>Detalle de envío por código para comprador.</td></tr>
+      <tr><td>189</td><td>GET /reclamos</td><td>Lista de reclamos del comprador.</td></tr>
+      <tr><td>204</td><td>GET /productos</td><td>Listar productos con paginación y búsqueda.</td></tr>
+      <tr><td>242</td><td>GET /productos/{id}</td><td>Obtener un producto por ID.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.6 Endpoints POST (api_proy/services/post.php)</h3>
+  <table>
+    <thead>
+      <tr><th style="width:8%">Línea</th><th style="width:30%">Endpoint</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>5</td><td>POST /repartidor/pedidos</td><td>Crea un envío para el repartidor (compra_id, direccion_id, repartidor_id). Genera código ME-XXXXXX.</td></tr>
+      <tr><td>55</td><td>POST /auth/register</td><td>Registro de nuevos usuarios (siempre como comprador, valida DNI/email/contraseña).</td></tr>
+      <tr><td>111</td><td>POST /auth/login</td><td>Login: verifica credenciales y devuelve token JWT + datos de usuario.</td></tr>
+      <tr><td>141</td><td>POST /reclamos</td><td>Crea un reclamo de envío (requiere rol comprador, solo si el envío está Entregado).</td></tr>
+      <tr><td>188</td><td>POST /envios</td><td>Crear envío completo con destinatario, productos y historial inicial.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.7 Endpoints PUT (api_proy/services/put.php)</h3>
+  <table>
+    <thead>
+      <tr><th style="width:8%">Línea</th><th style="width:30%">Endpoint</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>3</td><td>PUT /repartidor/pedido</td><td>Marca pedido como Entregado (estado, repartidor_id, fecha_entrega). Registra en historial.</td></tr>
+      <tr><td>42</td><td>PUT /reclamos/{id}</td><td>Actualiza descripción de un reclamo abierto (rol comprador).</td></tr>
+      <tr><td>64</td><td>PUT /envios/{id}</td><td>Actualiza estado de un envío (requiere repartidor o admin). Valida estados permitidos.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.8 Endpoints DELETE (api_proy/services/delete.php)</h3>
+  <table>
+    <thead>
+      <tr><th style="width:8%">Línea</th><th style="width:30%">Endpoint</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>3</td><td>DELETE /repartidor/pedidos/{id}</td><td>Elimina un pedido y sus relacionados (reclamos, historial_envio) en transacción.</td></tr>
+      <tr><td>29</td><td>DELETE /reclamos/{id}</td><td>Cancela un reclamo abierto (rol comprador).</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 8. FLUJO DE USO ==================== -->
+  <h2>8. Flujo típico de uso en la app del repartidor (uwu)</h2>
+  <ol>
+    <li><b>Abrir la app:</b> Se muestra <b>LoginScreen.js</b>. El repartidor ingresa su email y contraseña.</li>
+    <li><b>Autenticación:</b> Se llama a <b>iniciarSesion()</b> (api.js línea 23) → <b>POST /auth/login</b>. Si es correcto, guarda la sesión y va al perfil.</li>
+    <li><b>Cargar datos:</b> <b>PedidoProvider</b> (PedidoContext.js) carga en paralelo: perfil (GET /repartidor/perfil), pedidos pendientes (GET /repartidor/pedidos?tipo=pendientes) y completados (GET /repartidor/pedidos?tipo=completados).</li>
+    <li><b>Ver pedidos:</b> Desde <b>PerfilRepartidor.js</b> puede ir a "Pedidos recientes" o "Pedidos completados" (<b>PedidosRecientes.js</b>).</li>
+    <li><b>Ver detalle:</b> Toca un pedido para ver su detalle (<b>DetallePedido.js</b>) con datos del cliente, dirección y productos.</li>
+    <li><b>Entregar pedido:</b> Desde el detalle, pulsa "Pedido entregado" → llama a <b>marcarCompletado()</b> → <b>entregarPedido()</b> → <b>PUT /repartidor/pedido</b> → estado pasa a "Entregado".</li>
+    <li><b>Seguimiento:</b> Desde <b>SeguimientoEnvios.js</b> puede buscar un envío por código → <b>GET /repartidor/seguimiento</b> y ver su historial.</li>
+  </ol>
+
+  <div class="uwu highlight-box">
+    <b>¡Listo! uwu</b> Ahora tenés toda la documentación de los endpoints, métodos HTTP, ubicaciones exactas de código y qué hace cada función de la app 2 de repartidor. Podés imprimir este HTML o convertirlo a PDF directamente desde el navegador (Ctrl+P → Guardar como PDF).
+  </div>
+
+  <div class="footer">
+    Apuntes generados para el proyecto <b>proyecto-react</b> — App 2 de Repartidor (repartidor-sdk57-4)<br>
+    Backend: API en PHP (api_proy) | Base de datos: mercadoenvios (XAMPP MySQL)
+  </div>
+
+</div>
+
+</body>
+</html>
