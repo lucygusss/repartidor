@@ -1,122 +1,208 @@
+
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { apiService } from '../services/api';
-import { guardarToken, guardarUsuario } from '../storage';
-import { colores } from '../theme';
-import Boton from '../components/Boton';
+import { iniciarSesion } from '../api';
 
-export default function LoginScreen({ navigation }) {
+export default function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
 
-  async function iniciarSesion() {
+  const handleLogin = async () => {
+    setError('');
+
     if (!email.trim() || !password) {
-      Alert.alert('Atención', 'Completá email y contraseña');
+      setError('Completá correo y contraseña');
       return;
     }
 
     setCargando(true);
     try {
-      const datos = await apiService.login(email.trim(), password);
-      await guardarToken(datos.token);
-      await guardarUsuario(datos.usuario);
-      navigation.replace('Dashboard');
-    } catch (error) {
-      Alert.alert('Error de acceso', error.message || 'Credenciales incorrectas');
+      const datos = await iniciarSesion(email.trim().toLowerCase(), password);
+      const rol = String(datos.usuario?.rol || '').trim().toLowerCase();
+      if (rol && rol !== 'repartidor') {
+        setError('Esta cuenta no pertenece a un repartidor.');
+        return;
+      }
+      onLogin(datos);
+    } catch (e) {
+      setError(e.message || 'No se pudo iniciar sesión.');
     } finally {
       setCargando(false);
     }
-  }
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.pantalla}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
     >
-      <StatusBar style="dark" />
-      <View style={styles.encabezado}>
-        <Text style={styles.logo}>Mercado<br/>Envíos</Text>
-        <Text style={styles.subtitulo}>Gestión de Envíos</Text>
+      <View style={styles.header}>
+        <Text style={styles.logo}>
+          Envíos<Text style={styles.logoSpan}>Rep</Text>
+        </Text>
+
+        <Text style={styles.subtitle}>
+          Gestión de Envíos
+        </Text>
       </View>
 
-      <View style={styles.tarjeta}>
-        <Text style={styles.titulo}>Iniciar Sesión</Text>
+      <View style={styles.card}>
+        <Text style={styles.title}>
+          Iniciar Sesión
+        </Text>
+
+        {error !== '' && (
+          <View style={styles.error}>
+            <Text style={styles.errorText}>
+              ⚠️ {error}
+            </Text>
+          </View>
+        )}
 
         <TextInput
           style={styles.input}
-          placeholder="Email"
-          placeholderTextColor={colores.textoSuave}
-          autoCapitalize="none"
-          keyboardType="email-address"
+          placeholder="Correo electrónico"
           value={email}
           onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
         />
+
         <TextInput
           style={styles.input}
           placeholder="Contraseña"
-          placeholderTextColor={colores.textoSuave}
-          secureTextEntry
           value={password}
           onChangeText={setPassword}
+          secureTextEntry
         />
 
-        <Boton
-          titulo={cargando ? 'Ingresando...' : 'Ingresar'}
-          onPress={iniciarSesion}
-          cargando={cargando}
-        />
-
-        <View style={{ height: 12 }} />
-        <TouchableOpacity onPress={() => navigation.navigate('Registro')} style={styles.registroTexto}>
-          <Text style={styles.registroLink}>¿No tenés cuenta? Regístrate</Text>
+        <TouchableOpacity
+          style={[styles.btn, cargando && styles.btnDisabled]}
+          onPress={handleLogin}
+          disabled={cargando}
+        >
+          <Text style={styles.btnText}>
+            {cargando ? 'Iniciando...' : 'Iniciar sesión'}
+          </Text>
         </TouchableOpacity>
-      </View>
 
-      <View style={styles.pie}>
-        <Text style={styles.pieTexto}>
-          Demo: comprador@test.com / 1234
+        <Text style={styles.credenciales}>
+          Repartidor: repartidor@test.com / 123456
         </Text>
       </View>
-    </KeyboardAvoidingView>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colores.amarillo },
-  encabezado: {
+  container: {
+    flex: 1,
+    backgroundColor: '#FFE600'
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    padding: 20
+  },
+
+  header: {
     alignItems: 'center',
     paddingTop: 60,
-    paddingBottom: 30,
+    paddingBottom: 40
   },
-  logo: { fontSize: 32, fontWeight: 'bold', color: colores.azulOscuro, lineHeight: 36 },
-  subtitulo: { marginTop: 6, color: colores.azulOscuro, fontSize: 16, fontWeight: '600' },
-  tarjeta: {
-    backgroundColor: colores.blanco,
+
+  logo: {
+    fontSize: 32,
+    fontWeight: '900',
+    color: '#1a237e',
+    lineHeight: 36
+  },
+
+  logoSpan: {
+    color: '#3483FA'
+  },
+
+  subtitle: {
+    marginTop: 6,
+    color: '#1a237e',
+    fontWeight: '600',
+    fontSize: 16
+  },
+
+  card: {
+    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 24,
     marginHorizontal: 20,
-    marginTop: -30,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    marginTop: -30
   },
-  titulo: { fontSize: 20, fontWeight: 'bold', color: colores.azulOscuro, marginBottom: 20 },
+
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1a237e',
+    marginBottom: 20
+  },
+
+  error: {
+    backgroundColor: '#fdedec',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+    borderColor: '#f5b7b1',
+    borderWidth: 1
+  },
+
+  errorText: {
+    color: '#d63031',
+    fontSize: 13
+  },
+
   input: {
     borderWidth: 1,
-    borderColor: colores.borde,
-    borderRadius: 6,
+    borderColor: '#dfe6e9',
+    borderRadius: 8,
     padding: 12,
     marginBottom: 14,
-    color: colores.texto,
     fontSize: 14,
+    color: '#2d3436'
   },
-  registroTexto: { alignItems: 'center', marginTop: 16 },
-  registroLink: { color: colores.azul, fontWeight: '600', fontSize: 14 },
-  pie: { marginTop: 20, alignItems: 'center' },
-  pieTexto: { color: colores.textoSuave, fontSize: 12, textAlign: 'center' },
+
+  btn: {
+    backgroundColor: '#3483FA',
+    borderRadius: 10,
+    padding: 14,
+    alignItems: 'center',
+    marginTop: 10
+  },
+
+  btnDisabled: {
+    opacity: 0.6
+  },
+
+  btnText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 15
+  },
+
+  credenciales: {
+    marginTop: 16,
+    fontSize: 12,
+    color: '#636e72',
+    textAlign: 'center'
+  }
 });
+

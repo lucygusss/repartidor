@@ -1,25 +1,23 @@
 {
   "expo": {
-    "name": "Gestor de Envíos",
-    "slug": "gestor-envios",
+    "name": "Repartidor57",
+    "slug": "repartidor57final",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/adaptive-icon.png"
+        "backgroundColor": "#ffffff"
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-status-bar"
     ]
   }
 }
